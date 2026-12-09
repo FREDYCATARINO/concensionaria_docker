@@ -1,0 +1,64 @@
+services:
+  carros-database:
+    image: mysql:8.0
+    container_name: carros-database
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${ENV_DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${ENV_DB_NAME:-carros-data}
+      MYSQL_USER: ${ENV_DB_USER:-carros_user}
+      MYSQL_PASSWORD: ${ENV_DB_PASSWORD:-Carros1234}
+    volumes:
+      - carros-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - integradora-net
+
+  crs-services:
+    image: crs-srv:v1.0
+    container_name: crs-services
+    restart: unless-stopped
+    build:
+      context: ../backend
+    environment:
+      SERVER_PORT: 8080
+      DB_HOST: carros-database
+      DB_PORT: 3306
+      DB_NAME: ${ENV_DB_NAME:-carros-data}
+      DB_USER: ${ENV_DB_USER:-carros_user}
+      DB_PASSWORD: ${ENV_DB_PASSWORD:-Carros1234}
+      CORS_ORIGIN: ${ENV_CORS_ORIGIN:-http://localhost:3000}
+    ports:
+      - "${ENV_BACKEND_PORT:-8080}:8080"
+    depends_on:
+      carros-database:
+        condition: service_healthy
+    networks:
+      - integradora-net
+
+  carros-ui:
+    image: crs-ui:v1.0
+    container_name: carros-ui
+    restart: unless-stopped
+    build:
+      context: ../frontend
+      args:
+        VITE_API_URL: ${ENV_API_URL:-http://localhost:8080/car}
+    ports:
+      - "${ENV_FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - crs-services
+    networks:
+      - integradora-net
+
+networks:
+  integradora-net:
+    external: true
+
+volumes:
+  carros-mysql-data:
+  
