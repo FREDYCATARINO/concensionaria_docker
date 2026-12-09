@@ -50,6 +50,7 @@ services:
       context: ../frontend
       args:
         VITE_API_URL: ${ENV_API_URL:-http://localhost:8080/car}
+        VITE_BASE_PATH: /concesionaria/test/
     ports:
       - "${ENV_FRONTEND_PORT:-3000}:80"
     depends_on:
