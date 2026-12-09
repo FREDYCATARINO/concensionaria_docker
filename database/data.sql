@@ -1,15 +1,13 @@
-USE `carros-data`;
-
 -- Insertar marcas
 
-INSERT INTO brands (id, name) VALUES
+INSERT IGNORE INTO brands (id, name) VALUES
 (1, 'Toyota'),
 (2, 'Nissan'),
 (3, 'Volkswagen');
 
 -- Insertar modelos
 
-INSERT INTO models (id, name, brand_id) VALUES
+INSERT IGNORE INTO models (id, name, brand_id) VALUES
 (1, 'Corolla', 1),
 (2, 'RAV4', 1),
 (3, 'Versa', 2),
@@ -19,7 +17,7 @@ INSERT INTO models (id, name, brand_id) VALUES
 
 -- Insertar versiones
 
-INSERT INTO versions (id, name, model_id) VALUES
+INSERT IGNORE INTO versions (id, name, model_id) VALUES
 (1, 'LE', 1),
 (2, 'XLE', 1),
 (3, 'Limited', 2),
